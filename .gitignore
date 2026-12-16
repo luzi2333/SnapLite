@@ -1,0 +1,26 @@
+# 构建输出
+bin/
+obj/
+dist/
+publish/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+
+# 截图与临时文件
+_shots/
+_tmp/
+_out/
+*.log
+
+# 模型文件（运行时下载，不进仓库）
+models/
+*.onnx
+*.tar.bz2
+
+# 系统
+Thumbs.db
+desktop.ini

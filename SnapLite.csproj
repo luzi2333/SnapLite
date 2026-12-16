@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <AssemblyName>SnapLite</AssemblyName>
+    <RootNamespace>SnapLite</RootNamespace>
+    <Version>0.6.0</Version>
+    <Product>SnapLite 截图</Product>
+    <AssemblyTitle>SnapLite 截图</AssemblyTitle>
+    <LangVersion>latest</LangVersion>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <!-- WFO0003：WinForms 建议把高 DPI 从清单移到 ApplicationHighDpiMode。
+         本项目是 WPF + WinForms 托盘混用，DPI 感知必须留在清单里（WPF 不支持该 API），故屏蔽。 -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\asr\asr_stream.py" />
+  </ItemGroup>
+
+</Project>

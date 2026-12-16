@@ -1,0 +1,158 @@
+<Window x:Class="SnapLite.Views.AudioTextWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="音频转文字"
+        Width="720" Height="560"
+        WindowStyle="None" ResizeMode="CanResize" AllowsTransparency="False"
+        Background="#FF0B0F14" Topmost="True" ShowInTaskbar="True"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei UI"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="Line" Color="#FF1C2230" />
+        <SolidColorBrush x:Key="Text" Color="#FFEEF2F8" />
+        <SolidColorBrush x:Key="Dim" Color="#FF8A96A8" />
+        <SolidColorBrush x:Key="Accent" Color="#FF5BC8F5" />
+
+        <Style x:Key="FlatBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="Background" Value="#FF161C26" />
+            <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="7" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF35506B" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AccentBtn" TargetType="Button" BasedOn="{StaticResource FlatBtn}">
+            <Setter Property="Background" Value="#FF2AA6DA" />
+            <Setter Property="BorderBrush" Value="#FF2AA6DA" />
+            <Setter Property="Foreground" Value="#FF04121A" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Window.Resources>
+
+    <Border BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="14" Background="#FF0B0F14">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="54" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 标题栏 -->
+            <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="OnDragArea">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
+                    <TextBlock Text="音频转文字" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{StaticResource Text}" />
+                    <TextBlock x:Name="StatusText" Text="未开始" Margin="12,2,0,0" FontSize="12"
+                               Foreground="{StaticResource Dim}" />
+                </StackPanel>
+                <Button Content="✕" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Margin="0,0,10,0" Width="34" Height="30" FontSize="13"
+                        Foreground="{StaticResource Dim}" Background="Transparent" BorderThickness="0"
+                        Cursor="Hand" Click="OnClose" />
+            </Grid>
+
+            <!-- 设备与电平 -->
+            <Border Grid.Row="1" Margin="16,0,16,10" Padding="14,10" CornerRadius="10"
+                    Background="#FF10151D" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="DeviceText" Text="默认播放设备" FontSize="12"
+                                   Foreground="{StaticResource Dim}" />
+                        <Border Height="6" CornerRadius="3" Background="#FF1B2430" Margin="0,8,0,0">
+                            <Border x:Name="LevelBar" CornerRadius="3" Background="{StaticResource Accent}"
+                                    RenderTransformOrigin="0,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform x:Name="LevelScale" ScaleX="0" />
+                                </Border.RenderTransform>
+                            </Border>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                Margin="16,0,0,0">
+                        <Button x:Name="StartButton" Content="开始收听" Style="{StaticResource AccentBtn}"
+                                Click="OnToggle" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 字幕 -->
+            <Border Grid.Row="2" Margin="16,0,16,10" CornerRadius="10"
+                    Background="#FF0E131B" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                <Grid>
+                    <ScrollViewer x:Name="TranscriptScroller" VerticalScrollBarVisibility="Auto"
+                                  Margin="14,12" PanningMode="VerticalOnly">
+                        <StackPanel>
+                            <TextBlock x:Name="TranscriptText" Text="点「开始收听」，播放出来的声音会被转成文字。"
+                                       TextWrapping="Wrap" FontSize="14" LineHeight="23"
+                                       Foreground="{StaticResource Dim}" />
+                            <TextBlock x:Name="PartialText" Text="" TextWrapping="Wrap" FontSize="14"
+                                       LineHeight="23" Foreground="{StaticResource Accent}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <TextBlock x:Name="EmptyHint" Text="静音中…" HorizontalAlignment="Right"
+                               VerticalAlignment="Bottom" Margin="0,0,14,10" FontSize="11"
+                               Foreground="#FF4A5568" Visibility="Collapsed" />
+                </Grid>
+            </Border>
+
+            <!-- 模型状态 -->
+            <Border x:Name="ModelBar" Grid.Row="3" Margin="16,0,16,10" Padding="12,8" CornerRadius="9"
+                    Background="#FF2A1F12" BorderBrush="#FF4A3A22" BorderThickness="1" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ModelText" Text="还需要下载识别模型（约 71 MB，一次性）"
+                               FontSize="12" Foreground="#FFE9C489" VerticalAlignment="Center" />
+                    <Button x:Name="DownloadButton" Grid.Column="1" Content="下载模型"
+                            Style="{StaticResource AccentBtn}" Click="OnDownload" />
+                </Grid>
+            </Border>
+
+            <!-- 底部按钮 -->
+            <Grid Grid.Row="4" Margin="16,0,16,16">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Button Content="复制全文" Style="{StaticResource FlatBtn}" Click="OnCopy" />
+                    <Button Content="保存文本" Style="{StaticResource FlatBtn}" Margin="8,0,0,0" Click="OnSave" />
+                    <Button Content="清空" Style="{StaticResource FlatBtn}" Margin="8,0,0,0" Click="OnClear" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <CheckBox x:Name="HighAccuracy" Content="高精度" Foreground="#FFB9C6D8"
+                              VerticalAlignment="Center" FontSize="12" Click="OnHighAccuracyChanged"
+                              ToolTip="每句定稿后再用大模型认一遍，唱歌、噪声、口音都更稳；要多下 223 MB，每句多 0.5 秒左右" />
+                    <TextBlock Text="Esc 关闭" Margin="14,0,0,0"
+                               VerticalAlignment="Center" FontSize="11.5" Foreground="#FF5C6878" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
